@@ -27,7 +27,7 @@ CF        libsfcpp.a
 LD        libsfcpp.a
 ```
 
-## Roadmap (13/21)
+## Roadmap (14/20)
 
 ![Progress](./Assets/progress.svg)
 
@@ -38,7 +38,7 @@ LD        libsfcpp.a
     * [ ] Moves, copies, get_size()
   * [X] `mem::bounded_buffer<T>`
   * [ ] `mem::unbounded_buffer<T>`
-* Pointers (8/9)
+* Pointers (9/9)
   * [X] `mem::ptr`
     * [X] Pointer arithmetic
     * [X] Templated class, with inlined functions
@@ -47,7 +47,7 @@ LD        libsfcpp.a
     * [X] Templated class, with inlined functions (!!)
   * [X] `mem::borrowed_ptr<T>`
     * [X] `mem::sptr.borrow()`
-  * [ ] `mem::stolen_ptr<T>`
+  * [X] `mem::stolen_ptr<T>`
 * Memory Allocation (?/?) (Postponed)
 * Thread Safety (1/4)
   * [ ] ~~Lock-based `mem::borrowed_ptr` writes~~
@@ -56,6 +56,8 @@ LD        libsfcpp.a
   * [ ] Optional `mem::sptr` locking
     * [ ] `mem::sptr.get_lock()`
     * [ ] `mem::sptr.release_lock()`
+* Data Structures (0/1)
+  * [ ] Strings
 
 <br>
 <p align=center>&copy; Copyright 2026, Licensed under the <b>MIT License.</b></p>

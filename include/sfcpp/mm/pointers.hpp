@@ -7,6 +7,8 @@
 #include <functional>
 #include <new>
 #include <atomic>
+#include <exception>
+#include <stdexcept>
 
 // These are not reimplementations of STL smart pointers.
 // Do not treat them as such.
@@ -25,6 +27,9 @@ namespace mem {
 
     template <typename T>
     class borrowed_ptr;
+
+    template <typename T>
+    class stolen_ptr;
 
     template <typename T>
     class ptr {
@@ -104,6 +109,7 @@ namespace mem {
 
         public:
         friend class borrowed_ptr<T>;
+        friend class stolen_ptr<T>;
 
         inline sptr() noexcept : data(NULL), owner(NULL) {}
         inline sptr(void* data): sptr(data, std::free) {};
@@ -220,6 +226,7 @@ namespace mem {
         }
 
         public:
+        friend class stolen_ptr<T>;
         inline borrowed_ptr() noexcept : data(NULL), owner(NULL) {}
         inline borrowed_ptr(void* data): borrowed_ptr<T>(data, std::free) {};
         inline borrowed_ptr(void* data, std::function<void(void*)> freer) {
@@ -310,6 +317,146 @@ namespace mem {
 
         inline void set(T value, sfcpp::arch::u64 index) {
             ((T*)this->data)[index] = value;
+        }
+    };
+
+    template <typename T>
+    class stolen_ptr {
+        private:
+        void* data;
+        internal::control* owner = nullptr;
+        inline void release() noexcept {
+            if (!owner)
+                return;
+            if (owner->references.fetch_sub(1, std::memory_order::acq_rel) == 1) {
+                internal::control* c = owner;
+                c->freer(owner->original);
+                c->~control();
+                std::free(c);
+            }
+            owner = nullptr;
+            data = nullptr;
+        };
+        inline void swap(stolen_ptr<T>& other) noexcept {
+            void* temp_data = data;
+            internal::control* temp_owner = owner;
+
+            data = other.data;
+            owner = other.owner;
+
+            other.data = temp_data;
+            other.owner = temp_owner;
+        }
+
+        public:
+        inline stolen_ptr() noexcept : data(NULL), owner(NULL) {}
+        inline stolen_ptr(void* data): stolen_ptr<T>(data, std::free) {};
+        inline stolen_ptr(void* data, std::function<void(void*)> freer) {
+            if (data == NULL) {
+                _s::critical_err("Memory Error", "Attempted to initialise stolen pointer (mem::stolen_ptr) from a null pointer.");
+            }
+        
+            try {
+                owner = (internal::control*)malloc(sizeof(internal::control));
+                if (owner == NULL) {
+                    _s::critical_err("Allocation Error", "Failed to allocate %llu bytes", sizeof(internal::control));
+                }
+                new (owner) internal::control{data, freer, 1};
+                this->data = data;
+            } catch (...) {
+                std::free(owner);
+                freer(data);
+                throw;
+            }
+        };
+        inline stolen_ptr(stolen_ptr<T>& other) noexcept : data(other.data), owner(other.owner) {
+            if (owner) {
+                owner->references.fetch_add(1);
+                other.release();
+            }
+        };
+        inline stolen_ptr(stolen_ptr<T>&& other) noexcept : data(other.data), owner(other.owner) {
+            other.data = NULL;
+            other.owner = NULL;
+        };
+        inline stolen_ptr(sptr<T>& other) : data(other.data), owner(other.owner) {
+            if (owner) {
+                if (owner->references.fetch_add(1) > 1) {
+                    owner->references.fetch_sub(1);
+                    throw std::runtime_error("Attempted to construct a stolen pointer (mem::stolen_ptr) from data with multiple referencing smart pointers.");
+                }
+                other.release();
+            }
+        }
+        inline stolen_ptr(sptr<T>&& other) : data(other.data), owner(other.owner) {
+            if (owner && owner->references.load(std::memory_order::seq_cst) > 1) {
+                throw std::runtime_error("Attempted to construct a stolen pointer (mem::stolen_ptr) from data with multiple referencing smart pointers.");
+            }
+            other.data = NULL;
+            other.owner = NULL;
+        };
+        explicit inline stolen_ptr(borrowed_ptr<T>& other) : data(other.data), owner(other.owner) {
+            if (owner) {
+                if (owner->references.fetch_add(1) > 1) {
+                    owner->references.fetch_sub(1);
+                    throw std::runtime_error("Attempted to construct a stolen pointer (mem::stolen_ptr) from data with multiple referencing smart pointers.");
+                }
+                other.release();
+            }
+        }
+        explicit inline stolen_ptr(borrowed_ptr<T>&& other) : data(other.data), owner(other.owner) {
+            if (owner && owner->references.load(std::memory_order::seq_cst) > 1) {
+                throw std::runtime_error("Attempted to construct a stolen pointer (mem::stolen_ptr) from data with multiple referencing smart pointers.");
+            }
+            other.data = NULL;
+            other.owner = NULL;
+        };
+        inline ~stolen_ptr() {
+            release();
+        };
+
+        inline stolen_ptr<T>& operator=(stolen_ptr<T>& other) noexcept {
+            if (this == &other)
+                return *this;
+
+            stolen_ptr<T> temp = other;
+            this->swap(temp);
+            return *this;
+        };
+        inline stolen_ptr<T>& operator=(stolen_ptr<T>&& other) noexcept {
+            if (this == &other)
+                return *this;
+
+            this->swap(other);
+
+            return *this;
+        };
+
+        inline stolen_ptr<T> operator+(const sfcpp::arch::u64& other) {
+            stolen_ptr<T> n = stolen_ptr<T>(*this);
+            n.data = (T*)this->data + other;
+            return n;
+        };
+        inline stolen_ptr<T> operator+(stolen_ptr& other) {
+            return *this + (sfcpp::arch::u64)other.get_data();
+        };
+        inline stolen_ptr<T> operator-(const sfcpp::arch::u64& other) {
+            stolen_ptr<T> n = stolen_ptr<T>(*this);
+            n.data = (T*)this->data - other;
+            return n;
+        };
+        inline std::ptrdiff_t operator-(stolen_ptr<T>& other) const {
+            return (T*)this->data - (T*)other.get_data();
+        };
+
+        inline T& operator*() {
+            return *(T*)this->data;
+        }
+        inline T& operator[](sfcpp::arch::u64 i) {
+            return *reinterpret_cast<T*>((T*)this->data+i);
+        }
+        inline const T& operator[](sfcpp::arch::u64 i) const {
+            return *reinterpret_cast<T*>((T*)this->data+i);
         }
     };
 }

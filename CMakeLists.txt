@@ -2,9 +2,9 @@ cmake_minimum_required(VERSION 3.16)
 
 project(sfcpp LANGUAGES CXX)
 
-add_library(sfcpp_mm OBJECT
-    src/arenas.cpp
-)
+#add_library(sfcpp_mm OBJECT
+#    src/arenas.cpp
+#)
 
 add_library(sfcpp_internal OBJECT
     src/internal.cpp
