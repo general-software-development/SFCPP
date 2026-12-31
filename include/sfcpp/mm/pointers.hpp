@@ -6,6 +6,7 @@
 #include <sfcpp/internal.hpp>
 #include <functional>
 #include <new>
+#include <atomic>
 
 // These are not reimplementations of STL smart pointers.
 // Do not treat them as such.
@@ -15,12 +16,15 @@ namespace mem {
         struct control {
             void* original;
             std::function<void(void*)> freer;
-            sfcpp::arch::u64 references = 1;
+            std::atomic<sfcpp::arch::u64> references = 1;
         };
         inline static void standard_ptr_freer(void* data) {
             free(data);
         }
     }
+
+    template <typename T>
+    class borrowed_ptr;
 
     template <typename T>
     class ptr {
@@ -29,7 +33,6 @@ namespace mem {
         std::function<void(void*)> freer = NULL;
 
         public:
-        // TODO: Implement all of these
         inline ptr(void* data) {
             this->data = data;
             this->freer = internal::standard_ptr_freer;
@@ -79,7 +82,7 @@ namespace mem {
         inline void release() noexcept {
             if (!owner)
                 return;
-            if (--owner->references == 0) {
+            if (owner->references.fetch_sub(1) == 1) {
                 internal::control* c = owner;
                 c->freer(owner->original);
                 c->~control();
@@ -88,8 +91,20 @@ namespace mem {
             owner = nullptr;
             data = nullptr;
         };
+        inline void swap(sptr& other) noexcept {
+            void* temp_data = data;
+            internal::control* temp_owner = owner;
+
+            data = other.data;
+            owner = other.owner;
+
+            other.data = temp_data;
+            other.owner = temp_owner;
+        }
 
         public:
+        friend class borrowed_ptr<T>;
+
         inline sptr() noexcept : data(NULL), owner(NULL) {}
         inline sptr(void* data): sptr(data, std::free) {};
         inline sptr(void* data, std::function<void(void*)> freer) {
@@ -112,7 +127,7 @@ namespace mem {
         };
         inline sptr(const sptr& other) noexcept : data(other.data), owner(other.owner) {
             if (owner)
-                owner->references++;
+                owner->references.fetch_add(1, std::memory_order::acq_rel);
         };
         inline sptr(sptr&& other) noexcept : data(other.data), owner(other.owner) {
             other.data = NULL;
@@ -122,17 +137,12 @@ namespace mem {
             release();
         };
 
-        inline sptr& operator=(const sptr& other) noexcept {
+        inline sptr<T>& operator=(const sptr<T>& other) noexcept {
             if (this == &other)
                 return *this;
 
-            release();
-
-            data = other.data;
-            owner = other.owner;
-
-            if (owner)
-                ++owner->references;
+            sptr<T> temp = other;
+            this->swap(temp);
 
             return *this;
         };
@@ -140,13 +150,7 @@ namespace mem {
             if (this == &other)
                 return *this;
 
-            release();
-
-            data = other.data;
-            owner = other.owner;
-
-            other.data = NULL;
-            other.owner = NULL;
+            this->swap(other);
 
             return *this;
         };
@@ -182,8 +186,8 @@ namespace mem {
             return *reinterpret_cast<T*>((T*)this->data+i);
         }
 
-        inline borrowed_ptr borrow() {
-            return borrowed_ptr(*this);
+        inline borrowed_ptr<T> borrow() {
+            return borrowed_ptr<T>(*this);
         }
     };
 
@@ -195,7 +199,7 @@ namespace mem {
         inline void release() noexcept {
             if (!owner)
                 return;
-            if (--owner->references == 0) {
+            if (owner->references.fetch_sub(1, std::memory_order::acq_rel) == 1) {
                 internal::control* c = owner;
                 c->freer(owner->original);
                 c->~control();
@@ -204,13 +208,23 @@ namespace mem {
             owner = nullptr;
             data = nullptr;
         };
+        inline void swap(borrowed_ptr<T>& other) noexcept {
+            void* temp_data = data;
+            internal::control* temp_owner = owner;
+
+            data = other.data;
+            owner = other.owner;
+
+            other.data = temp_data;
+            other.owner = temp_owner;
+        }
 
         public:
         inline borrowed_ptr() noexcept : data(NULL), owner(NULL) {}
-        inline borrowed_ptr(void* data): borrowed_ptr(data, std::free) {};
+        inline borrowed_ptr(void* data): borrowed_ptr<T>(data, std::free) {};
         inline borrowed_ptr(void* data, std::function<void(void*)> freer) {
             if (data == NULL) {
-                _s::critical_err("Memory Error", "Attempted to initialise safe pointer (mem::sptr) from a null pointer.");
+                _s::critical_err("Memory Error", "Attempted to initialise borrowed pointer (mem::borrowed_ptr) from a null pointer.");
             }
         
             try {
@@ -226,19 +240,19 @@ namespace mem {
                 throw;
             }
         };
-        inline borrowed_ptr(const borrowed_ptr& other) noexcept : data(other.data), owner(other.owner) {
+        inline borrowed_ptr(const borrowed_ptr<T>& other) noexcept : data(other.data), owner(other.owner) {
             if (owner)
-                owner->references++;
+                owner->references.fetch_add(1);
         };
-        inline borrowed_ptr(borrowed_ptr&& other) noexcept : data(other.data), owner(other.owner) {
+        inline borrowed_ptr(borrowed_ptr<T>&& other) noexcept : data(other.data), owner(other.owner) {
             other.data = NULL;
             other.owner = NULL;
         };
-        inline borrowed_ptr(const sptr& other) noexcept : data(other.data), owner(other.owner) {
+        inline borrowed_ptr(const sptr<T>& other) noexcept : data(other.data), owner(other.owner) {
             if (owner)
-                owner->references++;
+                owner->references.fetch_add(1);
         }
-        inline borrowed_ptr(sptr&& other) noexcept : data(other.data), owner(other.owner) {
+        inline borrowed_ptr(sptr<T>&& other) noexcept : data(other.data), owner(other.owner) {
             other.data = NULL;
             other.owner = NULL;
         };
@@ -246,37 +260,25 @@ namespace mem {
             release();
         };
 
-        inline borrowed_ptr& operator=(const borrowed_ptr& other) noexcept {
+        inline borrowed_ptr<T>& operator=(const borrowed_ptr<T>& other) noexcept {
             if (this == &other)
                 return *this;
 
-            release();
-
-            data = other.data;
-            owner = other.owner;
-
-            if (owner)
-                ++owner->references;
-
+            borrowed_ptr<T> temp = other;
+            this->swap(temp);
             return *this;
         };
-        inline borrowed_ptr& operator=(borrowed_ptr&& other) noexcept {
+        inline borrowed_ptr<T>& operator=(borrowed_ptr<T>&& other) noexcept {
             if (this == &other)
                 return *this;
 
-            release();
-
-            data = other.data;
-            owner = other.owner;
-
-            other.data = NULL;
-            other.owner = NULL;
+            this->swap(other);
 
             return *this;
         };
 
         inline borrowed_ptr<T> operator+(const sfcpp::arch::u64& other) const {
-            sptr<T> n = sptr<T>(*this);
+            borrowed_ptr<T> n = borrowed_ptr<T>(*this);
             n.data = (T*)this->data + other;
             return n;
         };
@@ -284,7 +286,7 @@ namespace mem {
             return *this + (sfcpp::arch::u64)other.get_data();
         };
         inline borrowed_ptr<T> operator-(const sfcpp::arch::u64& other) const {
-            sptr<T> n = sptr<T>(*this);
+            borrowed_ptr<T> n = borrowed_ptr<T>(*this);
             n.data = (T*)this->data - other;
             return n;
         };

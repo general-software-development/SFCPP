@@ -27,7 +27,7 @@ CF        libsfcpp.a
 LD        libsfcpp.a
 ```
 
-## Roadmap (13/24)
+## Roadmap (12/21)
 
 ![Progress](./Assets/progress.svg)
 
@@ -47,17 +47,12 @@ LD        libsfcpp.a
     * [X] Templated class, with inlined functions (!!)
   * [X] `mem::borrowed_ptr<T>`
     * [X] `mem::sptr.borrow()`
-  * [ ] `mem::unsafe_borrowed_ptr`  <!-- operator* returns references to objects instead of copying them, compared to borrowed_ptr -->
-* Memory Allocation (1/5) (Postponed)
-  * [X] Arena implementation
-  * [ ] Arena heap implementation
-  * [ ] Memory allocation
-  * [ ] Bulk memory allocation
-  * [ ] Memory deallocation
+  * [ ] `mem::stolen_ptr<T>`
+* Memory Allocation (?/?) (Postponed)
 * Thread Safety (0/4)
   * [ ] ~~Lock-based `mem::borrowed_ptr` writes~~
   * [ ] ~~Lock-based `mem::sptr` `.as()` calls~~
-  * [ ] Use locks in `mem::sptr` control structs, when updating reference counting
+  * [ ] Atomic reference counting in smart pointers
   * [ ] Optional `mem::sptr` locking
     * [ ] `mem::sptr.get_lock()`
     * [ ] `mem::sptr.release_lock()`

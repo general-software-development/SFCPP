@@ -12,7 +12,7 @@ namespace mem {
 
         public:
         inline static_bounded_buffer() {
-            this->data = mem::sptr<T>(std::calloc(size, sizeof(T)), free);  // TODO: Replace with arena
+            this->data = mem::sptr<T>(new T[size], [](T* ptr){ delete[] ptr });  // TODO: Replace with arena
         };
         inline static_bounded_buffer(mem::sptr<T> data) {
             this->data = data;
@@ -48,7 +48,7 @@ namespace mem {
         }
         inline bounded_buffer(sfcpp::arch::u64 size) {
             this->size = size;
-            this->data = mem::sptr<T>(std::calloc(size, sizeof(T)), free);  // TODO: Replace with arena
+            this->data = mem::sptr<T>(new T[size], [](T* ptr){ delete[] ptr });  // TODO: Replace with arena
         };
         inline bounded_buffer(sfcpp::arch::u64 size, mem::sptr<T> data) {
             this->size = size;
