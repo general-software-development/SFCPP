@@ -1,3 +1,4 @@
+2026-12-31T14:27:52  Bogdan:    Oops, I accidentally forgot to check mark an item from the roadmap as done. Fixed in this commit.
 2026-12-31T14:23:13  Bogdan:    Added a new item to the roadmap -- mem::stolen_ptr<T>. Stolen pointers should be smart pointers constructed from a
                                 shared pointer or a borrowed pointer, that invalidate the instance they are constructed from.
                                 Attempting to construct a stolen pointer for memory that has multiple references (aka. multiple smart pointers exist

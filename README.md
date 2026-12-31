@@ -27,7 +27,7 @@ CF        libsfcpp.a
 LD        libsfcpp.a
 ```
 
-## Roadmap (12/21)
+## Roadmap (13/21)
 
 ![Progress](./Assets/progress.svg)
 
@@ -49,10 +49,10 @@ LD        libsfcpp.a
     * [X] `mem::sptr.borrow()`
   * [ ] `mem::stolen_ptr<T>`
 * Memory Allocation (?/?) (Postponed)
-* Thread Safety (0/4)
+* Thread Safety (1/4)
   * [ ] ~~Lock-based `mem::borrowed_ptr` writes~~
   * [ ] ~~Lock-based `mem::sptr` `.as()` calls~~
-  * [ ] Atomic reference counting in smart pointers
+  * [X] Atomic reference counting in smart pointers
   * [ ] Optional `mem::sptr` locking
     * [ ] `mem::sptr.get_lock()`
     * [ ] `mem::sptr.release_lock()`
