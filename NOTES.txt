@@ -1,3 +1,7 @@
+2026-12-31T15:28:38  Bogdan:    Note that there are some build issues in pointers.hpp that need to be fixed. This will be addressed in a future commit.
+                                TODO(4)
+2026-12-31T15:27:57  Bogdan:    TODO(3): Address the FIXME comments in src/datastruct/string.cpp
+2026-12-31T15:27:35  Bogdan:    Started working on implementing strings, though unfinished. Should have some basic sharing & CoW support.
 2026-12-31T14:49:33  Bogdan:    Removed the arena source code. For the better.
 2026-12-31T14:46:49  Bogdan:    Finished adding stolen pointers.
                                 Future commits will add strings.

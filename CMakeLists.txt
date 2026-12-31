@@ -27,14 +27,13 @@ function(configure_sfcpp_target target)
     target_compile_options(${target} PRIVATE -fpermissive)
 endfunction()
 
-configure_sfcpp_target(sfcpp_mm)
-
 configure_sfcpp_target(sfcpp_internal)
 
-add_library(sfcpp STATIC)
+add_library(sfcpp STATIC
+    src/datastruct/string.cpp
+)
 
 target_link_libraries(sfcpp PRIVATE
-    sfcpp_mm
     sfcpp_internal
 )
 
