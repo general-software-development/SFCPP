@@ -2,6 +2,13 @@ cmake_minimum_required(VERSION 3.16)
 
 project(sfcpp LANGUAGES CXX)
 
+message(STATUS "Compiler: ${CMAKE_CXX_COMPILER_ID}")
+message(STATUS "Compiler version: ${CMAKE_CXX_COMPILER_VERSION}")
+message(STATUS "Operating system: ${CMAKE_SYSTEM_NAME}")
+message(STATUS "Architecture: ${CMAKE_SYSTEM_PROCESSOR}")
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 #add_library(sfcpp_mm OBJECT
 #    src/arenas.cpp
 #)
@@ -9,6 +16,9 @@ project(sfcpp LANGUAGES CXX)
 add_library(sfcpp_internal OBJECT
     src/internal.cpp
 )
+
+option(ENABLE_SANITIZERS "Enable sanitizers" OFF)
+enable_testing()
 
 function(configure_sfcpp_target target)
     target_compile_features(${target} PRIVATE cxx_std_20)
@@ -24,7 +34,39 @@ function(configure_sfcpp_target target)
         ${PROJECT_SOURCE_DIR}
     )
 
-    target_compile_options(${target} PRIVATE -fpermissive)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(${target} PRIVATE -fpermissive)
+    endif()
+
+    if(ENABLE_SANITIZERS)
+        if(MSVC)
+            target_compile_options(${target} PRIVATE
+                /fsanitize=address
+                /Zi
+            )
+
+            target_link_options(${target} PUBLIC
+                /INCREMENTAL:NO
+            )
+
+        elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
+            target_compile_options(${target} PRIVATE
+                -fsanitize=address,undefined
+                -fno-omit-frame-pointer
+                -fno-sanitize-recover=all
+                -g
+            )
+
+            target_link_options(${target} PUBLIC
+                -fsanitize=address,undefined
+            )
+
+        else()
+            message(FATAL_ERROR
+                "Sanitizers unsupported for ${CMAKE_CXX_COMPILER_ID}"
+            )
+        endif()
+    endif()
 endfunction()
 
 configure_sfcpp_target(sfcpp_internal)
@@ -32,6 +74,8 @@ configure_sfcpp_target(sfcpp_internal)
 add_library(sfcpp STATIC
     src/datastruct/string.cpp
 )
+
+configure_sfcpp_target(sfcpp)
 
 target_link_libraries(sfcpp PRIVATE
     sfcpp_internal
@@ -49,3 +93,15 @@ add_custom_command(TARGET sfcpp PRE_BUILD
         "CF        $<TARGET_FILE_NAME:sfcpp>"
     VERBATIM
 )
+
+add_executable(sfcpp_tests
+    tests/string_test.cpp
+)
+
+configure_sfcpp_target(sfcpp_tests)
+
+target_link_libraries(sfcpp_tests PRIVATE
+    sfcpp
+)
+
+add_test(NAME sfcpp_tests COMMAND sfcpp_tests)

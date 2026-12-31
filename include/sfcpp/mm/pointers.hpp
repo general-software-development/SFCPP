@@ -289,16 +289,16 @@ namespace mem {
             n.data = (T*)this->data + other;
             return n;
         };
-        inline borrowed_ptr<T> operator+(borrowed_ptr& other) const {
-            return *this + (sfcpp::arch::u64)other.get_data();
+        inline borrowed_ptr<T> operator+(const borrowed_ptr& other) const {
+            return *this + (sfcpp::arch::u64)other.data;
         };
         inline borrowed_ptr<T> operator-(const sfcpp::arch::u64& other) const {
             borrowed_ptr<T> n = borrowed_ptr<T>(*this);
             n.data = (T*)this->data - other;
             return n;
         };
-        inline std::ptrdiff_t operator-(borrowed_ptr<T>& other) const {
-            return (T*)this->data - (T*)other.get_data();
+        inline std::ptrdiff_t operator-(const borrowed_ptr<T>& other) const {
+            return (T*)this->data - (T*)other.data;
         };
 
         inline T operator*() {
@@ -457,6 +457,10 @@ namespace mem {
         }
         inline const T& operator[](sfcpp::arch::u64 i) const {
             return *reinterpret_cast<T*>((T*)this->data+i);
+        }
+
+        inline void* get_data() {
+            return this->data;
         }
     };
 }

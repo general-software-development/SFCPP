@@ -1,3 +1,20 @@
+2026-12-31T21:08:36  Bogdan:    TODO(5): Speaking of strings -- string concatenation, reading characters, string slicing, substring finding, etc. are
+                                yet things to be implemented. It's important not to forget. Also don't forget to make them usable with std::cout and
+                                std::cin -- we need them interoperable with common parts of the STL.
+2026-12-31T21:05:38  Bogdan:    I wrote some initial unit tests for Strings, mainly just to detect use-after-frees or memory leaks. So far so good. The
+                                FIXME about possible errors for empty strings didnt seem to cause anything -- tests still passed, UB sanitiser and
+                                address sanitizer found absolutely nothing.
+                                Unit tests originally used GTest (Google's testing framework). However, to avoid the complexity of having to integrate
+                                GTest into the CMake build, and of using GTest in general, I decided to just write a minimal testing framework instead.
+                                Nothing major, and definitely not complete -- for anyone reading this, add as many assertions to it (we dont even have
+                                EXPECT_EQ as of now) as you need.
+2026-12-31T20:25:51  Bogdan:    Fixed TODO(4): The issue appeared to stem from multiple methods under borrowed_ptr and stolen_ptr that uses missing
+                                get_data() functions.
+                                For borrowed_ptr, this was solved by simply retrieving the other pointer's `data` member instead of relying on a
+                                get_data() method.
+                                For stolen_ptr, this was resolved by simply giving it a 3-line `get_data()` API.
+2026-12-31T20:24:06  Bogdan:    It appears the unit tests for empty strings pass without any memory leaks or crashes. Weird. calloc(0, 1) should've
+                                returned NULL. Remains an issue to fix nonetheless -- cant risk this being UB.
 2026-12-31T15:28:38  Bogdan:    Note that there are some build issues in pointers.hpp that need to be fixed. This will be addressed in a future commit.
                                 TODO(4)
 2026-12-31T15:27:57  Bogdan:    TODO(3): Address the FIXME comments in src/datastruct/string.cpp
