@@ -1,3 +1,4 @@
+2027-01-01T15:12:48  Bogdan:    Regarding TODO(3): Fixed the calloc(0, 1) problem.
 2027-01-01T15:06:45  Bogdan:    After writing unit tests for the static bounded buffer and the bounded buffer, I found and fixed another bug -- it was
                                 not initialising primitive types such as `int`. Neither of them.
 2027-01-01T14:54:38  Bogdan:    I added a templated at<i>() constexpr to static bounded buffers to allow compiletime prevention of OOB accesses.

@@ -5,14 +5,19 @@
 using namespace sf;
 using namespace sfcpp::arch;
 
-// FIXME: This can call calloc(0, 1) for an empty string.
 // FIXME: Implement SSO (Small-String Optimization)
 
 String::String(const char* data) {
     m_control_block = new StringControlBlock;
     m_control_block->m_storage = new StringStorage;
     m_control_block->m_storage->m_length = strlen(data);
-    m_control_block->m_storage->m_data = (uchar*) calloc(m_control_block->m_storage->m_length, 1);
+
+    // To prevent calloc(0, 1)
+    if (m_control_block->m_storage->m_length > 0)
+        m_control_block->m_storage->m_data = (uchar*) calloc(m_control_block->m_storage->m_length, 1);
+    else
+        m_control_block->m_storage->m_data = (uchar*) calloc(1, 1);
+    
     m_control_block->m_storage->references.store(1, std::memory_order_relaxed);
     m_control_block->references.store(1, std::memory_order_relaxed);
     memcpy(m_control_block->m_storage->m_data, data, m_control_block->m_storage->m_length);
@@ -26,7 +31,13 @@ String::String(mem::sptr<uchar> data) {
     m_control_block = new StringControlBlock;
     m_control_block->m_storage = new StringStorage;
     m_control_block->m_storage->m_length = strlen((char*)data.get_data());
-    m_control_block->m_storage->m_data = (uchar*) calloc(m_control_block->m_storage->m_length, 1);
+    
+    // To prevent calloc(0, 1)
+    if (m_control_block->m_storage->m_length > 0)
+        m_control_block->m_storage->m_data = (uchar*) calloc(m_control_block->m_storage->m_length, 1);
+    else
+        m_control_block->m_storage->m_data = (uchar*) calloc(1, 1);
+
     m_control_block->m_storage->references.store(1, std::memory_order_relaxed);
     m_control_block->references.store(1, std::memory_order_relaxed);
     memcpy(m_control_block->m_storage->m_data, data.get_data(), m_control_block->m_storage->m_length);

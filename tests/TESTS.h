@@ -80,7 +80,7 @@
 } while (0)
 
 #define EXPECT_STREQ(a, b, ...) do { \
-    if (strcmp(a, b) != 0) { \
+    if (strcmp((const char*)a, (const char*)b) != 0) { \
         *failed = true; \
         __VA_OPT__(PRINTF_DEBUG(__VA_ARGS__);) \
     } \

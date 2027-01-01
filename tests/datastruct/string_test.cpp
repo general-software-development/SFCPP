@@ -45,4 +45,17 @@ void testString(uint64_t& passedCount, uint64_t& failedCount) {
         EXPECT_STREQ(cstr, "Hello, world!");
         free(cstr);
     });
+
+    TEST(Datastruct, String, SharedStorage, {
+        sf::String a("Hello");
+        sf::String b = a;
+
+        auto cstr_a_1 = a.toCharStream();
+        auto cstr_b_1 = b.toCharStream();
+
+        EXPECT_STREQ(cstr_a_1.get_data(), cstr_b_1.get_data());
+
+        // mutate first character here ...
+        // i forgot i didnt implement assignments yet
+    });
 }
