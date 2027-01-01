@@ -47,6 +47,34 @@ void testStaticBoundedBuffer(TEST_ENTRYPOINT_ARGS) {
 
         EXPECT_EQ(a[1], 0);
     });
+
+    TEST(MemoryManagement, static_bounded_buffer, AssignmentCopy, {
+        mem::static_bounded_buffer<16, BasicClass> a;
+        mem::static_bounded_buffer<16, BasicClass> b;
+        b = a;
+
+        for (int i = 0; i < 16; i++) {
+            EXPECT_EQ(b[i].data, a[i].data);
+        }
+    });
+
+    TEST(MemoryManagement, static_bounded_buffer, ConstructorCopy, {
+        mem::static_bounded_buffer<16, BasicClass> a;
+        mem::static_bounded_buffer<16, BasicClass> b(a.copy());
+
+        for (int i = 0; i < 16; i++) {
+            EXPECT_EQ(b[i].data, a[i].data);
+        }
+    });
+
+    TEST(MemoryManagement, static_bounded_buffer, GetSize, {
+        struct test {
+            uint16_t a;
+            uint8_t b;
+        };
+        mem::static_bounded_buffer<189, test> a;
+        EXPECT_EQ(a.get_size(), 189);
+    });
 }
 
 void testBoundedBuffer(TEST_ENTRYPOINT_ARGS) {

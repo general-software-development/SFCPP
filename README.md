@@ -27,15 +27,15 @@ CF        libsfcpp.a
 LD        libsfcpp.a
 ```
 
-## Roadmap (14/19)
+## Roadmap (15/19)
 
 ![Progress](./Assets/progress.svg)
 
-* Arrays (4/5)
+* Arrays (5/5)
   * [X] `mem::static_bounded_buffer<u64, T>`
     * [X] Replace underlying storage from `void*` to `mem::sptr`
     * [X] Make members inlined
-    * [ ] Moves, copies, get_size()
+    * [X] Moves, copies, get_size()
   * [X] `mem::bounded_buffer<T>`
   * [ ] ~~`mem::unbounded_buffer<T>`~~
 * Pointers (9/9)

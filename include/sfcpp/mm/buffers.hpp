@@ -20,6 +20,19 @@ namespace mem {
             }
         };
 
+        static_bounded_buffer(static_bounded_buffer&& other) = default;
+
+        inline static_bounded_buffer<size, T>& operator= (const static_bounded_buffer<size, T>& other) {
+            if (this == &other)
+                return *this;
+
+            for (sfcpp::arch::u64 i = 0; i < size; i++) {
+                this->data[i] = other[i];
+            }
+
+            return *this;
+        }
+
         template <sfcpp::arch::u64 i>
         inline constexpr T& at() {
             static_assert(i < size);
@@ -42,9 +55,15 @@ namespace mem {
             return this->data;
         };
 
-        static_bounded_buffer<size, T> copy() {
+        inline constexpr sfcpp::arch::u64 get_size() {
+            return size;
+        }
+
+        inline static_bounded_buffer<size, T> copy() {
             return static_bounded_buffer<size, T>(data);
         };
+
+        ~static_bounded_buffer() = default;
     };
 
     template <typename T>
