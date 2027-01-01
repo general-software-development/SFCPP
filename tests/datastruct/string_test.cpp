@@ -4,11 +4,9 @@
 #include <sfcpp/datastruct/string.hpp>
 #include <iostream>
 #include <cstring>
-#include "TESTS.h"
+#include <TESTS.h>
 
-int main() {
-    START_MAIN;
-
+void testString(uint64_t& passedCount, uint64_t& failedCount) {
     TEST(Datastruct, String, EmptyConstruction,
     {
         sf::String s("");
@@ -47,8 +45,4 @@ int main() {
         EXPECT_STREQ(cstr, "Hello, world!");
         free(cstr);
     });
-
-    END_MAIN;
-
-    return 0;
 }

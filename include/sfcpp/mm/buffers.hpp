@@ -8,31 +8,42 @@ namespace mem {
     template <sfcpp::arch::u64 size, typename T>
     class static_bounded_buffer {
         private:
-        mem::sptr<T> data;
+        T data[size]{};
 
         public:
         inline static_bounded_buffer() {
-            this->data = mem::sptr<T>(new T[size], [](T* ptr){ delete[] ptr });  // TODO: Replace with arena
+            
         };
-        inline static_bounded_buffer(mem::sptr<T> data) {
-            this->data = data;
+        inline static_bounded_buffer(T data[size]) {
+            for (sfcpp::arch::u64 i = 0; i < size; i++) {
+                this->data[i] = data[i];
+            }
         };
+
+        template <sfcpp::arch::u64 i>
+        inline constexpr T& at() {
+            static_assert(i < size);
+            return this->data[i];
+        } 
 
         inline const T& operator[](sfcpp::arch::u64 i) const {
             if (i >= size)
-                _s::critical_err("Memory Error", "Attempted to dereference item %zu of static_bounded_buffer<%zu> (address %p)", i, size, this->data.get_data() + i);
+                _s::critical_err("Memory Error", "Attempted to dereference item %zu of static_bounded_buffer<%zu> (address %p)", i, size, &this->data + i);
             return this->data[i];
         };
 
         inline T& operator[](sfcpp::arch::u64 i) {
-            static_assert(size > i);
             if (i >= size)
-                _s::critical_err("Memory Error", "Attempted to dereference item %zu of static_bounded_buffer<%zu> (address %p)", i, size, this->data.get_data() + i);
+                _s::critical_err("Memory Error", "Attempted to dereference item %zu of static_bounded_buffer<%zu> (address %p)", i, size, &this->data + i);
             return this->data[i];
         };
 
         inline T* get_data() {
             return this->data;
+        };
+
+        static_bounded_buffer<size, T> copy() {
+            return static_bounded_buffer<size, T>(data);
         };
     };
 
@@ -48,7 +59,7 @@ namespace mem {
         }
         inline bounded_buffer(sfcpp::arch::u64 size) {
             this->size = size;
-            this->data = mem::sptr<T>(new T[size], [](T* ptr){ delete[] ptr });  // TODO: Replace with arena
+            this->data = mem::sptr<T>(new T[size]{}, [](void* ptr){ delete[] (T*)ptr; });  // TODO: Replace with arena
         };
         inline bounded_buffer(sfcpp::arch::u64 size, mem::sptr<T> data) {
             this->size = size;

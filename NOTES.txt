@@ -1,3 +1,9 @@
+2027-01-01T15:06:45  Bogdan:    After writing unit tests for the static bounded buffer and the bounded buffer, I found and fixed another bug -- it was
+                                not initialising primitive types such as `int`. Neither of them.
+2027-01-01T14:54:38  Bogdan:    I added a templated at<i>() constexpr to static bounded buffers to allow compiletime prevention of OOB accesses.
+                                I also added a `static_bounded_buffer<size, T> copy()` function that copies the buffer into a new one.
+2027-01-01T14:51:34  Bogdan:    I have also removed CTest in favor of just building a tests executable. No issues have occured as a result of this.
+2027-01-01T14:51:06  Bogdan:    Fixed TODO(2). While I was at it, I also wrote unit tests for static bounded buffers.
 2026-12-31T21:08:36  Bogdan:    TODO(5): Speaking of strings -- string concatenation, reading characters, string slicing, substring finding, etc. are
                                 yet things to be implemented. It's important not to forget. Also don't forget to make them usable with std::cout and
                                 std::cin -- we need them interoperable with common parts of the STL.

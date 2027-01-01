@@ -17,8 +17,12 @@ add_library(sfcpp_internal OBJECT
     src/internal.cpp
 )
 
+add_library(sfcpp_datastruct OBJECT
+    src/datastruct/string.cpp
+)
+
 option(ENABLE_SANITIZERS "Enable sanitizers" OFF)
-enable_testing()
+#enable_testing()
 
 function(configure_sfcpp_target target)
     target_compile_features(${target} PRIVATE cxx_std_20)
@@ -43,6 +47,7 @@ function(configure_sfcpp_target target)
             target_compile_options(${target} PRIVATE
                 /fsanitize=address
                 /Zi
+                /Zc:preprocessor
             )
 
             target_link_options(${target} PUBLIC
@@ -71,14 +76,13 @@ endfunction()
 
 configure_sfcpp_target(sfcpp_internal)
 
-add_library(sfcpp STATIC
-    src/datastruct/string.cpp
-)
+add_library(sfcpp STATIC)
 
-configure_sfcpp_target(sfcpp)
+configure_sfcpp_target(sfcpp_datastruct)
 
 target_link_libraries(sfcpp PRIVATE
     sfcpp_internal
+    sfcpp_datastruct
 )
 
 
@@ -95,7 +99,13 @@ add_custom_command(TARGET sfcpp PRE_BUILD
 )
 
 add_executable(sfcpp_tests
-    tests/string_test.cpp
+    tests/tests.cpp
+    tests/datastruct/string_test.cpp
+    tests/mm/buffers_test.cpp
+)
+
+target_include_directories(sfcpp_tests PRIVATE
+    tests
 )
 
 configure_sfcpp_target(sfcpp_tests)
@@ -104,4 +114,4 @@ target_link_libraries(sfcpp_tests PRIVATE
     sfcpp
 )
 
-add_test(NAME sfcpp_tests COMMAND sfcpp_tests)
+#add_test(NAME sfcpp_tests COMMAND sfcpp_tests)

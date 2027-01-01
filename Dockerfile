@@ -24,5 +24,5 @@ ENV UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
 
 ENTRYPOINT ["/build/sfcpp_tests"]
 
-# docker build -t sfcpp-tests . --build-arg "CMAKE_FLAGS=-DDEBUG=0"     # Change to -DDEBUG=1 for debug strings
+# docker build -t sfcpp-tests .
 # docker run --rm sfcpp-tests

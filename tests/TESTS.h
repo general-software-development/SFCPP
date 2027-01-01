@@ -4,6 +4,7 @@
 #include <cstring>
 #include <cstdlib>
 #include <stdio.h>
+#include <iostream>
 
 #define ANSI_CLEAR_LINE      "\r\033[2K"
 #define ANSI_GO_UP_ONE_LINE  "\033[1A"
@@ -13,11 +14,11 @@
 #define ANSI_SAVE_CURSOR    "\033[s"
 #define ANSI_RESTORE_CURSOR "\033[u"
 
-#define TEST(Subsystem, SuiteName, TestName, Test) do { \
+#define TEST(Subsystem, SuiteName, TestName, ...) do { \
     std::cout << ANSI_SAVE_CURSOR << "[/] " << #Subsystem << "::" << #SuiteName << " -- " << #TestName << std::endl;\
     void(*fn)(bool*, uint64_t*) = [](bool* failed, uint64_t* debugLines){ \
         *debugLines = 0; \
-        Test \
+        __VA_ARGS__ \
         return; \
     }; \
     bool failed = false; \
@@ -71,9 +72,21 @@
 #define COUT_DEBUG(...) ;
 #endif
 
+#define EXPECT(a, ...) do { \
+    if (a == false) { \
+        *failed = true; \
+        __VA_OPT__(PRINTF_DEBUG(__VA_ARGS__);) \
+    } \
+} while (0)
+
 #define EXPECT_STREQ(a, b, ...) do { \
     if (strcmp(a, b) != 0) { \
         *failed = true; \
         __VA_OPT__(PRINTF_DEBUG(__VA_ARGS__);) \
     } \
 } while (0)
+
+#define EXPECT_EQ(a, b, ...) EXPECT(a == b __VA_OPT__(, __VA_ARGS__))
+#define EXPECT_NEQ(a, b, ...) EXPECT(a != b __VA_OPT__(, __VA_ARGS__))
+
+#define TEST_ENTRYPOINT_ARGS uint64_t& passedCount, uint64_t& failedCount
