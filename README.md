@@ -27,6 +27,45 @@ CF        libsfcpp.a
 LD        libsfcpp.a
 ```
 
+## Development
+
+SFCPP is not yet finished. However, it is usable (to a degree &mdash; see roadmap below).
+
+As of January 1st 2027, all tests pass:
+
+<details>
+<summary>Unit test output</summary>
+
+```
+[+] Datastruct::String -- EmptyConstruction
+[+] Datastruct::String -- HelloWorldConstruction
+[+] Datastruct::String -- EmptyAssignment
+[+] Datastruct::String -- HelloWorldAssignment
+[+] Datastruct::String -- SharedStorage
+[+] MemoryManagement::static_bounded_buffer -- BasicConstruction
+[+] MemoryManagement::static_bounded_buffer -- InitOnConstruct
+[+] MemoryManagement::static_bounded_buffer -- RAIIOnConstruct
+[+] MemoryManagement::static_bounded_buffer -- Copy
+[+] MemoryManagement::static_bounded_buffer -- CompileInBoundsAccess
+[+] MemoryManagement::static_bounded_buffer -- InBoundsAccess
+[+] MemoryManagement::static_bounded_buffer -- AssignmentCopy
+[+] MemoryManagement::static_bounded_buffer -- ConstructorCopy
+[+] MemoryManagement::static_bounded_buffer -- GetSize
+[+] MemoryManagement::bounded_buffer -- BasicConstruction
+[+] MemoryManagement::bounded_buffer -- LargeBuffer
+[+] MemoryManagement::bounded_buffer -- InitOnConstruct
+[+] MemoryManagement::bounded_buffer -- RAIIOnConstruct
+[+] MemoryManagement::bounded_buffer -- Copy
+[+] MemoryManagement::bounded_buffer -- InBoundsAccess
+
+------------------
+
+No tests failed. 20 tests passed.
+```
+</details>
+
+If there is anything you'd like to see added, feel free to open a PR for it!
+
 ## Roadmap (15/19)
 
 ![Progress](./Assets/progress.svg)
